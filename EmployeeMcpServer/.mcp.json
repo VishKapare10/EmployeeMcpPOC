@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "EmployeeMcpServer": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "EmployeeMcpServer\\EmployeeMcpServer.csproj",
+        "--no-launch-profile",
+        "-p:SelfContained=false",
+        "-p:UseAppHost=false"
+      ]
+    }
+  }
+}
