@@ -1,35 +1,151 @@
-# MCP Server
+# Employee Management MCP Server
 
-This README was created using the C# MCP server project template.
-It demonstrates how you can easily create an MCP server using C# and publish it as a NuGet package.
+A Model Context Protocol (MCP) Server built using **C# and .NET 10** that enables AI assistants such as GitHub Copilot to interact with employee management operations through MCP tools.
 
-The MCP server is built as a self-contained application and does not require the .NET runtime to be installed on the target machine.
-However, since it is self-contained, it must be built for each target platform separately.
-By default, the template is configured to build for:
-* `win-x64`
-* `win-arm64`
-* `osx-arm64`
-* `linux-x64`
-* `linux-arm64`
-* `linux-musl-x64`
+This project demonstrates how to build and integrate a custom MCP server with GitHub Copilot using Visual Studio 2026.
 
-If your users require more platforms to be supported, update the list of runtime identifiers in the project's `<RuntimeIdentifiers />` element.
+## Overview
 
-See [aka.ms/nuget/mcp/guide](https://aka.ms/nuget/mcp/guide) for the full guide.
+The Employee Management MCP Server exposes employee CRUD operations as MCP tools. AI assistants can discover and invoke these tools to retrieve, create, update, and delete employee records.
 
-## Checklist before publishing to NuGet.org
+The application currently uses an in-memory data store for demonstration purposes.
 
-- Test the MCP server locally using the steps below.
-- Update the package metadata in the .csproj file, in particular the `<PackageId>`.
-- Update `.mcp/server.json` to declare your MCP server's inputs.
-  - See [configuring inputs](https://aka.ms/nuget/mcp/guide/configuring-inputs) for more details.
-- Pack the project using `dotnet pack`.
+## Key Features
 
-The `bin/Release` directory will contain the package file (.nupkg), which can be [published to NuGet.org](https://learn.microsoft.com/nuget/nuget-org/publish-a-package).
+- Built with C# and .NET 10.
+- Implements the Model Context Protocol (MCP).
+- Uses standard input/output (stdio) transport.
+- Integrates with GitHub Copilot in Visual Studio 2026.
+- Provides five employee management tools.
+- Supports employee CRUD operations.
+- Uses dependency injection.
+- Includes sample employee records.
+- Can be tested using MCP Inspector.
 
-## Developing locally
+## Technology Stack
 
-To test this MCP server from source code (locally) without using a built MCP server package, you can configure your IDE to run the project directly using `dotnet run`.
+| Technology | Purpose |
+|---|---|
+| C# | Programming language |
+| .NET 10 | Application framework |
+| ModelContextProtocol SDK | MCP server implementation |
+| Microsoft.Extensions.Hosting | Application hosting and dependency injection |
+| Visual Studio 2026 | Development environment |
+| GitHub Copilot | AI assistant integration |
+| MCP Inspector | MCP tool testing |
+| Git & GitHub | Version control |
+
+## Architecture
+
+```text
+             GitHub Copilot
+          (Visual Studio 2026)
+                   |
+                   | MCP / stdio
+                   |
+           Employee MCP Server
+                   |
+             Employee Tools
+                   |
+            Employee Service
+                   |
+           In-Memory Data Store
+                   |
+             Employee Records
+```
+
+## Available MCP Tools
+
+The server exposes the following five tools:
+
+| Tool Name | Description |
+|---|---|
+| `get_all_employees` | Retrieves all employees |
+| `get_employee_by_id` | Retrieves an employee using employee ID |
+| `add_employee` | Adds a new employee |
+| `update_employee` | Updates an existing employee |
+| `delete_employee` | Deletes an employee using employee ID |
+
+### Sample Employee Data
+
+The application initializes with three sample employees:
+
+| ID | Name | Department | Designation |
+|---|---|---|---|
+| 101 | Rahul Sharma | IT | Software Engineer |
+| 102 | Priya Patil | HR | HR Manager |
+| 103 | Amit Kulkarni | Finance | Finance Analyst |
+
+## Project Structure
+
+```text
+EmployeeMcpPOC/
+│
+├── EmployeeMcpServer/
+│   └── EmployeeMcpServer/
+│       ├── Models/
+│       │   └── Employee.cs
+│       ├── Services/
+│       │   └── EmployeeService.cs
+│       ├── Tools/
+│       │   └── EmployeeTools.cs
+│       ├── Program.cs
+│       └── EmployeeMcpServer.csproj
+│
+├── .mcp.json
+├── EmployeeMcpServer.slnx
+└── README.md
+```
+
+## Prerequisites
+
+Before running the project, ensure you have:
+
+- .NET 10 SDK
+- Visual Studio 2026
+- Git
+- GitHub Copilot access in Visual Studio
+- Node.js and pnpm (for running MCP Inspector)
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/VishKapare10/EmployeeMcpPOC.git
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd EmployeeMcpPOC
+```
+
+### 3. Restore Dependencies
+
+```bash
+dotnet restore EmployeeMcpServer/EmployeeMcpServer/EmployeeMcpServer.csproj
+```
+
+### 4. Build the Project
+
+```bash
+dotnet build EmployeeMcpServer/EmployeeMcpServer/EmployeeMcpServer.csproj
+```
+
+### 5. Run the MCP Server
+
+```bash
+dotnet run --project EmployeeMcpServer/EmployeeMcpServer/EmployeeMcpServer.csproj -p:SelfContained=false -p:UseAppHost=false
+```
+
+The server communicates through standard input/output (stdio). It is intended to be launched by an MCP-compatible client.
+
+## GitHub Copilot Integration
+
+The solution includes an `.mcp.json` configuration file in the repository root.
+
+Example configuration:
 
 ```json
 {
@@ -40,58 +156,84 @@ To test this MCP server from source code (locally) without using a built MCP ser
       "args": [
         "run",
         "--project",
-        "<PATH TO PROJECT DIRECTORY>"
+        "EmployeeMcpServer/EmployeeMcpServer/EmployeeMcpServer.csproj",
+        "--no-launch-profile",
+        "-p:SelfContained=false",
+        "-p:UseAppHost=false"
       ]
     }
   }
 }
 ```
 
-Refer to the VS Code or Visual Studio documentation for more information on configuring and using MCP servers:
+To connect:
 
-- [Use MCP servers in VS Code](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
-- [Use MCP servers in Visual Studio](https://learn.microsoft.com/visualstudio/ide/mcp-servers)
+1. Open the solution in Visual Studio 2026.
+2. Open GitHub Copilot Chat.
+3. Select Agent mode.
+4. Open the Tools section.
+5. Enable `EmployeeMcpServer`.
+6. Ask Copilot to invoke the employee management tools.
 
-## Testing the MCP Server
+## Testing with MCP Inspector
 
-Once configured, you can ask Copilot Chat for a random number, for example, `Give me 3 random numbers`. It should prompt you to use the `get_random_number` tool on the `EmployeeMcpServer` MCP server and show you the results.
+The MCP server can also be tested using MCP Inspector.
 
-## Publishing to NuGet.org
+Launch the Inspector:
 
-1. Run `dotnet pack -c Release` to create the NuGet package
-2. Publish to NuGet.org with `dotnet nuget push bin/Release/*.nupkg --api-key <your-api-key> --source https://api.nuget.org/v3/index.json`
-
-## Using the MCP Server from NuGet.org
-
-Once the MCP server package is published to NuGet.org, you can configure it in your preferred IDE. Both VS Code and Visual Studio use the `dnx` command to download and install the MCP server package from NuGet.org.
-
-- **VS Code**: Create a `<WORKSPACE DIRECTORY>/.vscode/mcp.json` file
-- **Visual Studio**: Create a `<SOLUTION DIRECTORY>\.mcp.json` file
-
-For both VS Code and Visual Studio, the configuration file uses the following server definition:
-
-```json
-{
-  "servers": {
-    "EmployeeMcpServer": {
-      "type": "stdio",
-      "command": "dnx",
-      "args": [
-        "<your package ID here>",
-        "--version",
-        "<your package version here>",
-        "--yes"
-      ]
-    }
-  }
-}
+```bash
+pnpm.cmd dlx @modelcontextprotocol/inspector@1.0.7
 ```
 
-## More information
+Configure the server:
 
-.NET MCP servers use the [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) C# SDK. For more information about MCP:
+- Command: `dotnet`
+- Arguments:
+  - `run`
+  - `-p:SelfContained=false`
+  - `-p:UseAppHost=false`
+- Working Directory: `EmployeeMcpServer/EmployeeMcpServer`
 
-- [Official Documentation](https://modelcontextprotocol.io/)
-- [Protocol Specification](https://spec.modelcontextprotocol.io/)
-- [GitHub Organization](https://github.com/modelcontextprotocol)
-- [MCP C# SDK](https://csharp.sdk.modelcontextprotocol.io/)
+Use the Inspector to discover and test all five MCP tools.
+
+## Current Limitations
+
+- Employee records are stored in memory.
+- Data resets when the MCP server process restarts.
+- No database persistence is currently implemented.
+- Authentication and authorization are not yet implemented.
+
+## Future Enhancements
+
+- Integrate SQL Server.
+- Implement Entity Framework Core.
+- Add input validation and centralized exception handling.
+- Implement logging and monitoring.
+- Add unit testing using xUnit.
+- Introduce authentication and authorization.
+- Explore Azure deployment options.
+
+## Learning Objectives
+
+This project demonstrates practical experience with:
+
+- Building MCP servers using .NET.
+- Exposing application functionality as MCP tools.
+- Integrating custom MCP servers with AI assistants.
+- Using stdio transport.
+- Implementing dependency injection.
+- Testing MCP tools using MCP Inspector.
+
+## Author
+
+**Vishwambhar Dinkar Kapare**
+
+.NET Full Stack Developer | C# | .NET | ASP.NET Core | Azure | MCP
+
+GitHub: [VishKapare10](https://github.com/VishKapare10)
+
+Project Repository: [EmployeeMcpPOC](https://github.com/VishKapare10/EmployeeMcpPOC)
+
+---
+
+*This project is developed for learning and demonstrating MCP server development and AI assistant integration using the .NET ecosystem.*
