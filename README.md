@@ -1,4 +1,5 @@
 # Employee Management MCP Server
+[![Employee MCP Server CI](https://github.com/VishKapare10/EmployeeMcpPOC/actions/workflows/dotnet.yml/badge.svg)](https://github.com/VishKapare10/EmployeeMcpPOC/actions/workflows/dotnet.yml)
 
 A Model Context Protocol (MCP) Server built using **C# and .NET 10** that enables AI assistants such as GitHub Copilot to interact with employee management operations through MCP tools.
 
